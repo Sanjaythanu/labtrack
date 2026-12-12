@@ -42,10 +42,14 @@ router.patch('/components/:id', async (req, res) => {
 
 router.delete('/components/:id', async (req, res) => {
   const { id } = req.params;
-  if (await Loan.exists({ component: id, returnedAt: null })) {
+  const component = await Component.findOneAndDelete({
+    _id: id,
+    $expr: { $eq: ['$available', '$total'] },
+  });
+  if (!component) {
+    if (!(await Component.exists({ _id: id }))) throw fail(404, 'Component not found');
     throw fail(409, 'Return all issued units before deleting this component');
   }
-  if (!(await Component.findByIdAndDelete(id))) throw fail(404, 'Component not found');
   res.status(204).end();
 });
 

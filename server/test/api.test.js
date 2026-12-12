@@ -82,6 +82,29 @@ test('updates total stock atomically with loans and preserves issued units', asy
   await api.delete(path).expect(204);
 });
 
+test('component deletion and loan issue cannot both succeed concurrently', async () => {
+  await api.delete('/api/components/000000000000000000000000').expect(404);
+  const { body: component } = await api.post('/api/components')
+    .send({ name: 'Delete Race Component', category: 'Test', total: 1 }).expect(201);
+  const path = `/api/components/${component._id}`;
+
+  const [deletion, loan] = await Promise.all([
+    api.delete(path),
+    issueFor(component._id, 1),
+  ]);
+  const statuses = [deletion.status, loan.status];
+  assert.equal(statuses.filter((status) => status >= 200 && status < 300).length, 1);
+  assert.ok(
+    (deletion.status === 204 && loan.status === 409)
+      || (deletion.status === 409 && loan.status === 201),
+  );
+
+  if (loan.status === 201) {
+    await api.patch(`/api/loans/${loan.body._id}/return`).expect(200);
+    await api.delete(path).expect(204);
+  }
+});
+
 test('concurrent requests cannot over-issue stock', async () => {
   const results = await Promise.all([issue(2), issue(2)]);
   assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
