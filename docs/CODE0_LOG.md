@@ -1,10 +1,10 @@
-# Code0 activities (fill in after actually doing each one)
+# Code0 activities
 
 ## 1. Understand the application
 Prompt: "Explain how a POST /api/loans request flows through this project, and what stops over-issuing."
-How it helped:
-What I verified (compare with routes.js):
-Outcome:
+How it helped: Code0 traced the request from the React form through api.js and Express to the route and MongoDB, and identified the atomic findOneAndUpdate as what prevents over-issuing.
+What I verified: Trying to issue 8 units when only 5 were available was rejected, and npm test passed all 4 tests, including concurrent issuing. Code0 said the UI disables out-of-stock components; it actually leaves them out of the dropdown.
+Outcome: I understand the loan flow. A limitation remains: if the server crashes between reducing stock and saving the loan, the count will be wrong.
 
 ## 2. New feature: change a component's total stock
 Prompt: "Add PATCH /api/components/:id to change total stock. Keep available = total - issued units, reject totals below the issued count, stay safe under concurrent loans, and add an edit control in App.jsx."
