@@ -48,6 +48,7 @@ test('updates total stock atomically with loans and preserves issued units', asy
   assert.equal(reduced.body.available, 2);
   await api.patch(path).send({ total: 0 }).expect(400);
   await api.patch(path).send({ total: 1.5 }).expect(400);
+  await api.patch(path).send({ total: 'text' }).expect(400);
   await api.patch('/api/components/000000000000000000000000').send({ total: 2 }).expect(404);
 
   await issueFor(component._id, 1).expect(201);
@@ -63,6 +64,9 @@ test('updates total stock atomically with loans and preserves issued units', asy
   assert.equal(updated.available, 3);
 
   await issueFor(component._id, 3).expect(201);
+  const { body: atIssuedCount } = await api.patch(path).send({ total: 5 }).expect(200);
+  assert.equal(atIssuedCount.total, 5);
+  assert.equal(atIssuedCount.available, 0);
   await api.patch(path).send({ total: 3 }).expect(409);
   const { body: [stillUpdated] } = await api.get('/api/components?search=Stock Test Component').expect(200);
   assert.equal(stillUpdated.total, 5);

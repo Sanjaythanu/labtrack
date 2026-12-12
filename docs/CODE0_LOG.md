@@ -14,9 +14,9 @@ Outcome: A component's total stock can now be edited without going below the num
 
 ## 3. Testing
 Prompt: "Add node:test cases for the new PATCH endpoint in the style of api.test.js."
-How it helped:
-What I verified (break the rule on purpose and confirm the test fails):
-Outcome:
+How it helped: Code0 had already covered most cases, so it added only the missing ones: a text value for total (rejected with 400) and a total exactly equal to the issued units (allowed, leaving zero available).
+What I verified: I changed $lte to $gte in routes.js on purpose and the stock test failed. After restoring it, all 5 tests passed.
+Outcome: The tests detect when the stock rule is broken.
 
 ## 4. Code review and debugging
 Prompt: "Review routes.js for bugs and race conditions. Explain each before changing anything."
