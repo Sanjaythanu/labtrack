@@ -15,6 +15,31 @@ router.post('/components', async (req, res) => {
   res.status(201).json(await Component.create({ name, category, total, available: total }));
 });
 
+router.patch('/components/:id', async (req, res) => {
+  const { total } = req.body ?? {};
+  if (!Number.isSafeInteger(total) || total < 1) {
+    throw fail(400, 'Total must be a positive whole number');
+  }
+  const component = await Component.findOneAndUpdate(
+    {
+      _id: req.params.id,
+      $expr: { $lte: [{ $subtract: ['$total', '$available'] }, total] },
+    },
+    [{
+      $set: {
+        total,
+        available: { $subtract: [total, { $subtract: ['$total', '$available'] }] },
+      },
+    }],
+    { returnDocument: 'after', updatePipeline: true },
+  );
+  if (!component) {
+    if (!(await Component.exists({ _id: req.params.id }))) throw fail(404, 'Component not found');
+    throw fail(409, 'Total cannot be less than issued units');
+  }
+  res.json(component);
+});
+
 router.delete('/components/:id', async (req, res) => {
   const { id } = req.params;
   if (await Loan.exists({ component: id, returnedAt: null })) {

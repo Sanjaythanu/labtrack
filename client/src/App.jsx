@@ -88,8 +88,20 @@ export default function App() {
           {shown.map((c) => (
             <tr key={c._id}>
               <td>{c.name}</td><td>{c.category}</td><td>{c.available} of {c.total}</td>
-              <td><button onClick={() => window.confirm(`Delete ${c.name}?`)
-                && run(`/components/${c._id}`, 'DELETE')}>Delete</button></td>
+              <td>
+                <button onClick={() => {
+                  const value = window.prompt(`New total stock for ${c.name}:`, String(c.total));
+                  if (value === null) return;
+                  const total = Number(value);
+                  if (!Number.isSafeInteger(total) || total < 1) {
+                    setError('Total must be a positive whole number');
+                    return;
+                  }
+                  run(`/components/${c._id}`, 'PATCH', { total });
+                }}>Edit stock</button>
+                <button onClick={() => window.confirm(`Delete ${c.name}?`)
+                  && run(`/components/${c._id}`, 'DELETE')}>Delete</button>
+              </td>
             </tr>
           ))}
         </tbody>

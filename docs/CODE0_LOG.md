@@ -8,9 +8,9 @@ Outcome: I understand the loan flow. A limitation remains: if the server crashes
 
 ## 2. New feature: change a component's total stock
 Prompt: "Add PATCH /api/components/:id to change total stock. Keep available = total - issued units, reject totals below the issued count, stay safe under concurrent loans, and add an edit control in App.jsx."
-How it helped:
-What I verified (try a total below the issued count; run npm test):
-Outcome:
+How it helped: Code0 planned the change, added the PATCH route as a single atomic update, added the Edit stock button and wrote a test.
+What I verified: With 2 units issued, changing the total from 5 to 10 showed 8 of 10, and changing it to 1 was rejected. npm test passed all 5 tests.
+Outcome: A component's total stock can now be edited without going below the number of issued units.
 
 ## 3. Testing
 Prompt: "Add node:test cases for the new PATCH endpoint in the style of api.test.js."
